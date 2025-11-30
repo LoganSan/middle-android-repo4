@@ -49,8 +49,23 @@ class WorkManagerServiceImp(
         // В условиях укажите необходимость наличия интернет соединения.
     }
 
+    /**
+     * Создает длящийся запрос с повторными вызовами и ограничением на наличие интернет-соединения
+     * @param repeat Интервал запуска задачи (в минутах)
+     * @param delayed Отсрочка запуска задачи в (секундах)
+     */
     private fun createRequest(repeat: Long, delayed: Long): PeriodicWorkRequest {
         val networkConstraints = createConstraints()
+        return PeriodicWorkRequestBuilder<RefreshWorker>(
+            repeatInterval = repeat,
+            repeatIntervalTimeUnit = TimeUnit.MINUTES,
+        )
+            .setConstraints(networkConstraints)
+            .setInitialDelay(
+                duration = delayed,
+                timeUnit = TimeUnit.SECONDS,
+            )
+            .build()
         // Допишите реализацию метода и верните WorkRequest на периодическую задачу для RefreshWorker
         // Интервал запуска задачи (в минутах)  = repeat.
         // Отсрочка запуска задачи в (секундах) = delayed.
